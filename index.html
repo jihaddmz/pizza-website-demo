@@ -48,7 +48,7 @@
   .pill.solid { background: var(--green); border-color: var(--green); color: var(--cream); }
   .pill.solid:hover { background: var(--green-2); }
   .cart-count { background: var(--red); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; }
-  @media (max-width: 860px) { .nav ul, .nav-right .login { display: none; } }
+  @media (max-width: 860px) { .nav ul { display: none; } }
 
   /* ---------- Scroll film ----------
      The cut-out footage is pinned to the screen while the sections scroll past underneath,
@@ -133,7 +133,6 @@
     <li><a href="#contact">Contact</a></li>
   </ul>
   <div class="nav-right">
-    <a class="login" href="#menu">Log in</a>
     <a class="pill" href="#menu">Order <span class="cart-count" id="cart">0</span></a>
   </div>
 </nav>
