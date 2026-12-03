@@ -86,6 +86,13 @@
   .steps i.on { opacity: 1; transform: scale(1.4); }
   .caption { position: absolute; bottom: 5vh; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 8px 18px; border-radius: 999px; background: var(--cream); font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--green); z-index: 5; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
   .scene { position: relative; width: min(78vw, 520px); aspect-ratio: 1; margin-top: 14vh; }
+  /* Real footage (Google Flow export) replaces the SVG fallback when assets exist */
+  #film { position: absolute; inset: 0; width: 100%; height: 100%; display: none; z-index: 0; }
+  .has-film #film { display: block; }
+  .has-film .scene, .has-film .floor { display: none; }
+  .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
+  .has-hero-video .hero-video { opacity: 1; }
+  .has-hero-video .vine, .has-hero-video .leaf-float { display: none; }
   .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   #oven { z-index: 1; }
   #pizza { z-index: 2; }
@@ -156,6 +163,7 @@
 
 <!-- 1. Hero -->
 <header class="hero" id="top">
+  <video class="hero-video" id="heroVideo" muted loop playsinline preload="auto" aria-hidden="true"></video>
   <div class="text">
     <h1>1. <em>Fresh</em><br>has a<br>wild side.</h1>
     <p>Vine-ripened tomatoes, hand-torn basil and dough that rests for 48 hours. We cook with what grows, then let the fire do the rest.</p>
@@ -202,6 +210,7 @@
     <h2>It all comes together.</h2>
     <div class="steps" aria-hidden="true"><b id="stepNum">1</b><i></i><i></i><i></i><i></i><i></i></div>
     <div class="floor" id="floor"></div>
+    <canvas id="film" aria-hidden="true"></canvas>
     <div class="scene">
       <!-- oven (behind) -->
       <svg id="oven" viewBox="0 0 400 400" aria-hidden="true">
@@ -388,6 +397,8 @@
     peel.style.transform = `translateY(${(1 - pOut) * 40}%)`;
     floor.style.height = `${pOut * 22}%`;
 
+    if (film) drawFilm(Math.round(p * (film.imgs.length - 1)));
+
     const step = p < .12 ? 0 : p < .3 ? 1 : p < .55 ? 2 : p < .86 ? 3 : 4;
     stepNum.textContent = step + 1;
     caption.textContent = captions[step];
@@ -398,9 +409,39 @@
     nav.classList.toggle('on-dark', f.top < 40 && f.bottom > 40);
   }
 
+  // ---- Scroll-scrubbed footage: assets/frames/0001.webp… + manifest.json (made by tools/make-frames.sh)
+  let film = null, shown = -1;
+  const canvas = $('#film'), ctx = canvas.getContext('2d');
+  function drawFilm(i) {
+    // nearest already-loaded frame at or before i, so fast scrolling never shows a blank
+    let j = i; while (j > 0 && !film.imgs[j].complete) j--;
+    const img = film.imgs[j];
+    if (j === shown || !img.complete || !img.naturalWidth) return;
+    shown = j;
+    const w = canvas.width = canvas.clientWidth * devicePixelRatio, h = canvas.height = canvas.clientHeight * devicePixelRatio;
+    const s = Math.max(w / img.naturalWidth, h / img.naturalHeight); // object-fit: cover
+    ctx.drawImage(img, (w - img.naturalWidth * s) / 2, (h - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
+  }
+  fetch('assets/frames/manifest.json').then((r) => r.ok ? r.json() : Promise.reject()).then(({ count, ext }) => {
+    film = { imgs: Array.from({ length: count }, (_, i) => {
+      const im = new Image();
+      im.onload = () => { shown = -1; render(); };
+      im.src = `assets/frames/${String(i + 1).padStart(4, '0')}.${ext || 'webp'}`;
+      return im;
+    }) };
+    document.body.classList.add('has-film');
+  }).catch(() => { /* no footage yet: keep the SVG animation */ });
+
+  // ---- Hero loop video (assets/hero.mp4), skipped for reduced-motion users
+  const hv = $('#heroVideo');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    hv.addEventListener('loadeddata', () => { document.body.classList.add('has-hero-video'); hv.play().catch(() => {}); });
+    hv.src = 'assets/hero.mp4';
+  }
+
   let queued = false;
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } }, { passive: true });
-  addEventListener('resize', render);
+  addEventListener('resize', () => { shown = -1; render(); });
   render();
 
   // tiny cart counter
