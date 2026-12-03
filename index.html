@@ -110,19 +110,24 @@
 
   /* ---------- Feature (green) ---------- */
   .feature {
-    background: var(--green); color: var(--cream); min-height: 100vh; position: relative; overflow: hidden;
+    /* sampled from the video's last frame so the film hands off without a colour jump */
+    background: #11301f; color: var(--cream); min-height: 100vh; position: relative; overflow: hidden;
     display: grid; place-items: center; text-align: center; padding: 120px 16px 80px;
   }
   .feature h2 { font-size: clamp(40px, 6vw, 84px); }
-  .board { position: relative; width: min(84vw, 560px); margin: 40px auto 0; }
-  .board svg { width: 100%; display: block; }
+  .board { position: relative; width: min(92vw, 820px); margin: 24px auto 0; }
   .board img {
-    position: absolute; left: 3%; top: 5%; width: 68%; aspect-ratio: 1; object-fit: cover; border-radius: 50%;
-    box-shadow: 0 30px 50px rgba(0,0,0,.35); animation: spin 60s linear infinite;
+    width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+    -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent);
+            mask-image: radial-gradient(closest-side, #000 62%, transparent);
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   .badge { position: absolute; right: 2%; bottom: -6%; width: 130px; height: 130px; }
   .badge svg { animation: spin 14s linear infinite; }
+  @media (max-width: 760px) {
+    .board img { aspect-ratio: 1; object-position: 50% 70%; } /* crop the 16:9 frame to the pizza on phones */
+    .badge { width: 96px; height: 96px; bottom: -4%; }
+  }
   .badge a { position: absolute; inset: 0; display: grid; place-items: center; font-size: 28px; text-decoration: none; }
   .stats { display: flex; gap: clamp(24px, 6vw, 80px); justify-content: center; margin-top: 64px; flex-wrap: wrap; }
   .stats strong { display: block; font-family: var(--serif); font-size: 36px; }
@@ -270,13 +275,7 @@
   <div>
     <h2>Wildly good pizza</h2>
     <div class="board">
-      <svg viewBox="0 0 560 400" aria-hidden="true">
-        <rect x="390" y="180" width="170" height="44" rx="22" fill="#6b3b1f"/>
-        <circle cx="540" cy="202" r="8" fill="#1f4d33"/>
-        <rect x="0" y="10" width="420" height="380" rx="70" fill="#7a4424"/>
-        <rect x="8" y="16" width="404" height="366" rx="64" fill="#8b5130"/>
-      </svg>
-      <img src="https://images.unsplash.com/photo-1692737580547-b45bb4a02356?w=900&h=900&fit=crop" alt="Pepperoni pizza seen from above">
+      <img src="assets/feature.webp" alt="Baked Margherita pizza with basil on a wooden board">
       <div class="badge">
         <svg viewBox="0 0 130 130" aria-hidden="true">
           <defs><path id="circ" d="M65 65 m-48 0 a48 48 0 1 1 96 0 a48 48 0 1 1 -96 0"/></defs>
@@ -321,7 +320,7 @@
 
 <footer id="contact">
   <div><a class="logo" href="#top">Basil &amp;<br>Brick.</a><p>12 Oven Lane · Open daily 12–23</p><p>hello@basilandbrick.example</p></div>
-  <div><p>Photos: David Foodphototasty, LikeMeat, Fernando Andrade, amin ramezani on Unsplash.</p><p>© 2026 Basil &amp; Brick (demo)</p></div>
+  <div><p>Menu photos: LikeMeat, Fernando Andrade, amin ramezani on Unsplash.</p><p>© 2026 Basil &amp; Brick (demo)</p></div>
 </footer>
 
 <a class="totop" href="#top" aria-label="Back to top">↑</a>
