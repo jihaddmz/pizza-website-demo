@@ -94,8 +94,14 @@
   .has-film .hero { display: none; }
   .film-intro { display: none; position: absolute; left: clamp(16px, 6vw, 96px); top: 50%; transform: translateY(-50%); z-index: 4; max-width: 420px; }
   .has-film .film-intro { display: block; }
+  .has-film .stage h2 { text-shadow: 0 2px 18px rgba(248,242,231,.7); transition: color .4s, text-shadow .4s; }
+  .has-film .stage h2.light { color: var(--cream); text-shadow: 0 2px 20px rgba(0,0,0,.55); }
+  .has-film .steps { background: var(--cream); padding: 10px 12px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
   .film-intro h1 { font-size: clamp(44px, 7vw, 104px); line-height: .95; color: var(--green); }
   .film-intro p { line-height: 1.6; margin: 20px 0 24px; }
+  @media (max-width: 760px) {
+    .film-intro { right: 16px; padding: 20px; border-radius: 20px; background: rgba(248,242,231,.82); backdrop-filter: blur(6px); }
+  }
   .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   #oven { z-index: 1; }
   #pizza { z-index: 2; }
@@ -357,8 +363,9 @@
         nav = $('#nav'), feature = $('#feature'), drops = document.querySelectorAll('[data-drop]'),
         filmIntro = $('#filmIntro'), storyTitle = $('#storyTitle'), steps = $('.steps');
   const captions = ['48-hour dough', 'San Marzano sauce', 'Fior di latte & basil', 'Into the fire', '90 seconds later'];
-  // Footage beats follow the timestamps in FLOW_PROMPTS.md (8 s clip): vine 0–1.5s, sauce –3s, toppings –4.5s, oven –6.5s, board –8s
-  const FILM_STEPS = [.19, .38, .56, .81], SVG_STEPS = [.12, .3, .55, .86];
+  // Beats measured from story.mp4 (7.9 s): vine 0–1.2s, sauce –2.5s, toppings –4s, oven –6.6s, board –7.9s
+  const FILM_STEPS = [.15, .32, .5, .83], SVG_STEPS = [.12, .3, .55, .86];
+  const FILM_DARK = .36; // from here the top of the frame is green oven/background, so the title goes light
   const filmCaptions = ['Vine-ripened tomatoes', 'San Marzano sauce', 'Fior di latte & basil', 'Into the fire', '90 seconds later'];
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 
@@ -412,7 +419,8 @@
       drawFilm(Math.round(p * (film.imgs.length - 1)));
       filmIntro.style.opacity = 1 - seg(p, .1, .17);
       filmIntro.style.visibility = p < .17 ? 'visible' : 'hidden';
-      storyTitle.style.opacity = steps.style.opacity = seg(p, .15, .22);
+      storyTitle.style.opacity = steps.style.opacity = seg(p, .12, .18);
+      storyTitle.classList.toggle('light', p > FILM_DARK);
     }
 
     const T = film ? FILM_STEPS : SVG_STEPS;
@@ -423,7 +431,8 @@
 
     // nav colour on dark section
     const f = feature.getBoundingClientRect();
-    nav.classList.toggle('on-dark', f.top < 40 && f.bottom > 40);
+    const overDarkFilm = film && p > FILM_DARK && r.top <= 0 && r.bottom > 40;
+    nav.classList.toggle('on-dark', overDarkFilm || (f.top < 40 && f.bottom > 40));
   }
 
   // ---- Scroll-scrubbed footage: assets/frames/0001.webp… + manifest.json (made by tools/make-frames.sh)
