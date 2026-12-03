@@ -20,19 +20,26 @@ The headlines ("1. Fresh has a wild side.", "It all comes together.") are added 
 ### If you want more control (optional)
 - **More consistent look:** generate a first image of the vine scene and a last image of the pizza on the green background. Use **Frames to Video** with them as start and end frames and paste the same prompt.
 - **Missed or rushed beats:** generate 3–4 takes and keep the best one. Or use **Extend** in Scenebuilder to continue from the last good moment with only the remaining part of the prompt, then export the joined result.
-- **Background colours:** the site uses peach `#F6DCCB`, cream `#F8F2E7` and green `#1F4D33`. If the video's colours differ, change `--peach`, `--cream` and `--green` at the top of `index.html` to colours sampled from the video so the edges blend in.
+- **Cleaner cut-outs:** plain, evenly lit backgrounds with clear contrast around the food make the background removal (below) much cleaner.
 
 ## Put it on the site
 
-1. Download the video from Flow (1080p) as `story.mp4`.
-2. From the repo root:
+1. Download the video from Flow (1080p) as `story.mp4` in the repo root.
+2. Cut the objects out of every frame (needs Python and ffmpeg; the first run downloads a ~180 MB model):
 
 ```bash
-tools/make-frames.sh story.mp4
+pip install "rembg[cpu]" pillow numpy
 ```
 
-3. Commit the new `assets/` folder and push. GitHub Pages then shows the real footage. Without it, the page keeps the drawn animation.
+```bash
+python tools/cutout.py story.mp4
+```
+
+3. Commit `assets/frames/` and push.
+
+The frames have transparent backgrounds, so the tomato and pizza float over the page's own peach, cream and green sections as they scroll past, like the reel.
 
 ### Tuning
-- **Scroll speed:** change `.story { height: 420vh; }` in `index.html`. Taller means slower.
-- **Text timing:** if your video's beats land at different moments, edit `FILM_STEPS` in `index.html`. The values are fractions of the video (0 = start, 1 = end); for example, a beat at 3 s of 8 s is `.38`.
+- **Oven frames:** the cut-out model treats the oven as background. `KEEP_BG` in `tools/cutout.py` lists the frames that keep the whole picture, faded at the edges. Adjust it if the oven appears at a different time in a new video.
+- **Scroll speed:** change `.story { height: 260vh; }` in `index.html`. Taller means slower.
+- **Light title over the oven:** `OVEN` in `index.html` is the stretch of scroll (0 = top of page, 1 = green section at the top) where the title and nav turn cream.

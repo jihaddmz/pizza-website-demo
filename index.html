@@ -31,7 +31,7 @@
     position: fixed; inset: 0 0 auto 0; z-index: 50;
     display: flex; align-items: center; justify-content: space-between; gap: 24px;
     padding: 18px clamp(16px, 4vw, 48px);
-    transition: background .3s, color .3s;
+    transition: color .3s;
   }
   .nav.on-dark { color: var(--cream); }
   .logo { font-family: var(--serif); font-weight: 600; font-size: 22px; line-height: .9; text-decoration: none; color: var(--green); }
@@ -50,86 +50,49 @@
   .cart-count { background: var(--red); color: #fff; border-radius: 999px; font-size: 11px; padding: 1px 7px; }
   @media (max-width: 860px) { .nav ul, .nav-right .login { display: none; } }
 
-  /* ---------- Hero ---------- */
-  .hero {
-    min-height: 100vh; background: var(--peach); position: relative; overflow: hidden;
-    display: grid; grid-template-columns: 1fr 1fr; align-items: center;
-    padding: 110px clamp(16px, 6vw, 96px) 60px;
+  /* ---------- Scroll film ----------
+     The cut-out footage is pinned to the screen while the sections scroll past underneath,
+     so the tomato and pizza travel down the page from section to section (like the reel).
+     It is sticky inside .flow, so once the pizza lands in the green section it scrolls away with it. */
+  .flow { position: relative; }
+  #film {
+    position: sticky; top: 0; display: block; width: 100%; height: 100vh;
+    z-index: 2; pointer-events: none;
   }
+  /* pull the hero up under the canvas; a negative margin on the canvas itself would let it stick past .flow */
+  .flow .hero { margin-top: -100vh; }
+  .flow section, .flow header { position: relative; }
+  .flow .copy { z-index: 3; } /* text stays above the footage (each .copy is positioned below) */
+
+  .hero {
+    height: 100vh; background: var(--peach);
+    display: flex; align-items: center; padding: 110px clamp(16px, 6vw, 96px) 60px;
+  }
+  .hero .copy { position: relative; max-width: 440px; }
   .hero h1 { font-size: clamp(48px, 8vw, 112px); line-height: .95; color: var(--green); }
   .hero h1 em { font-style: italic; }
-  .hero p { max-width: 380px; line-height: 1.6; margin: 24px 0 28px; }
-  .hero .text { position: relative; z-index: 2; }
-  .vine { position: absolute; right: 4vw; top: 0; height: 100%; width: min(50vw, 640px); }
-  .vine .sway { transform-origin: 300px 0; animation: sway 6s ease-in-out infinite; }
-  @keyframes sway { 50% { transform: rotate(2.5deg); } }
-  .leaf-float { position: absolute; width: 56px; animation: float 7s ease-in-out infinite; }
-  @keyframes float { 50% { transform: translateY(-18px) rotate(18deg); } }
-  .dots { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
-  .dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--green); opacity: .3; }
-  .dots span:first-child { opacity: 1; }
+  .hero p { line-height: 1.6; margin: 24px 0 28px; }
   @media (max-width: 760px) {
-    .hero { grid-template-columns: 1fr; align-items: start; }
-    .vine { opacity: .35; width: 100%; right: -30vw; }
+    .hero { align-items: flex-start; }
+    .hero .copy { padding: 20px; border-radius: 20px; background: rgba(248,242,231,.82); backdrop-filter: blur(6px); }
   }
 
-  /* ---------- Story (scroll-driven) ---------- */
-  .story { height: 420vh; position: relative; background: var(--cream); }
-  .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; place-items: center; }
-  .stage h2 {
-    position: absolute; top: 12vh; width: 100%; text-align: center; padding: 0 16px;
-    color: var(--red); font-size: clamp(36px, 6vw, 80px); z-index: 4;
+  .story { height: 260vh; background: var(--cream); }
+  .story h2 {
+    position: sticky; top: 13vh; text-align: center; padding: 0 16px;
+    color: var(--red); font-size: clamp(36px, 6vw, 80px);
+    text-shadow: 0 0 6px var(--cream), 0 2px 24px var(--cream);
   }
-  .steps { position: absolute; left: clamp(16px, 4vw, 48px); top: 50%; transform: translateY(-50%); font-size: 13px; z-index: 5; }
-  .steps b { display: block; font-family: var(--serif); font-size: 22px; color: var(--green); margin-bottom: 10px; }
-  .steps i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--green); opacity: .25; margin: 8px 0; transition: opacity .3s, transform .3s; }
-  .steps i.on { opacity: 1; transform: scale(1.4); }
-  .caption { position: absolute; bottom: 5vh; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 8px 18px; border-radius: 999px; background: var(--cream); font-size: 14px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--green); z-index: 5; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
-  .scene { position: relative; width: min(78vw, 520px); aspect-ratio: 1; margin-top: 14vh; }
-  /* Real footage (Google Flow export) replaces the SVG fallback when assets exist */
-  #film { position: absolute; inset: 0; width: 100%; height: 100%; display: none; z-index: 0; }
-  .has-film #film { display: block; }
-  .has-film .scene, .has-film .floor { display: none; }
-  /* With footage the whole intro is one scrubbed shot: hero copy sits on its first frames */
-  .has-film .hero { display: none; }
-  .film-intro { display: none; position: absolute; left: clamp(16px, 6vw, 96px); top: 50%; transform: translateY(-50%); z-index: 4; max-width: 420px; }
-  .has-film .film-intro { display: block; }
-  .has-film .stage h2 { text-shadow: 0 2px 18px rgba(248,242,231,.7); transition: color .4s, text-shadow .4s; }
-  .has-film .stage h2.light { color: var(--cream); text-shadow: 0 2px 20px rgba(0,0,0,.55); }
-  .has-film .steps { background: var(--cream); padding: 10px 12px; border-radius: 999px; box-shadow: 0 4px 16px rgba(0,0,0,.12); }
-  .film-intro h1 { font-size: clamp(44px, 7vw, 104px); line-height: .95; color: var(--green); }
-  .film-intro p { line-height: 1.6; margin: 20px 0 24px; }
-  @media (max-width: 760px) {
-    .film-intro { right: 16px; padding: 20px; border-radius: 20px; background: rgba(248,242,231,.82); backdrop-filter: blur(6px); }
-  }
-  .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  #oven { z-index: 1; }
-  #pizza { z-index: 2; }
-  #peel { z-index: 1; }
-  .floor { position: absolute; inset: auto 0 0 0; height: 0; background: var(--green); z-index: 0; }
 
-  /* ---------- Feature (green) ---------- */
-  .feature {
-    /* sampled from the video's last frame so the film hands off without a colour jump */
-    background: #11301f; color: var(--cream); min-height: 100vh; position: relative; overflow: hidden;
-    display: grid; place-items: center; text-align: center; padding: 120px 16px 80px;
-  }
+  .feature { height: 100vh; background: var(--green); color: var(--cream); text-align: center; padding-top: 110px; }
   .feature h2 { font-size: clamp(40px, 6vw, 84px); }
-  .board { position: relative; width: min(92vw, 820px); margin: 24px auto 0; }
-  .board img {
-    width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
-    -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent);
-            mask-image: radial-gradient(closest-side, #000 62%, transparent);
-  }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .badge { position: absolute; right: 2%; bottom: -6%; width: 130px; height: 130px; }
+  .badge { position: absolute; z-index: 3; left: clamp(16px, 8vw, 120px); bottom: 10vh; width: 130px; height: 130px; } /* left: the peel handle fills the bottom right */
   .badge svg { animation: spin 14s linear infinite; }
-  @media (max-width: 760px) {
-    .board img { aspect-ratio: 1; object-position: 50% 70%; } /* crop the 16:9 frame to the pizza on phones */
-    .badge { width: 96px; height: 96px; bottom: -4%; }
-  }
   .badge a { position: absolute; inset: 0; display: grid; place-items: center; font-size: 28px; text-decoration: none; }
-  .stats { display: flex; gap: clamp(24px, 6vw, 80px); justify-content: center; margin-top: 64px; flex-wrap: wrap; }
+  @media (max-width: 760px) { .badge { width: 96px; height: 96px; bottom: 14vh; } }
+
+  .stats { background: var(--green); color: var(--cream); display: flex; gap: clamp(24px, 6vw, 80px); justify-content: center; flex-wrap: wrap; padding: 40px 16px 90px; text-align: center; }
   .stats strong { display: block; font-family: var(--serif); font-size: 36px; }
   .stats span { font-size: 13px; opacity: .75; }
 
@@ -175,125 +138,40 @@
   </div>
 </nav>
 
-<!-- 1. Hero -->
-<header class="hero" id="top">
-  <div class="text">
-    <h1>1. <em>Fresh</em><br>has a<br>wild side.</h1>
-    <p>Vine-ripened tomatoes, hand-torn basil and dough that rests for 48 hours. We cook with what grows, then let the fire do the rest.</p>
-    <a class="pill solid" href="#story">Read more →</a>
-  </div>
+<div class="flow">
+  <canvas id="film" role="img" aria-label="A tomato falls from the vine, becomes sauce on fresh dough, gets mozzarella and basil, bakes in a green brick oven and lands on a wooden board"></canvas>
 
-  <svg class="vine" viewBox="0 0 600 900" aria-hidden="true">
-    <defs>
-      <path id="leaf" d="M0 0 C 18 -22, 52 -20, 66 0 C 52 20, 18 22, 0 0 Z"/>
-      <radialGradient id="tom" cx="35%" cy="35%" r="70%">
-        <stop offset="0" stop-color="#ff6b4f"/><stop offset=".6" stop-color="#d8261b"/><stop offset="1" stop-color="#8d1410"/>
-      </radialGradient>
-    </defs>
-    <g class="sway">
-      <path d="M300 0 C 280 160, 340 260, 300 400 S 250 640, 320 900" stroke="#3f7d3a" stroke-width="9" fill="none" stroke-linecap="round"/>
-      <path d="M305 230 C 360 220, 400 250, 430 300" stroke="#3f7d3a" stroke-width="5" fill="none"/>
-      <path d="M300 420 C 230 420, 200 460, 180 520" stroke="#3f7d3a" stroke-width="5" fill="none"/>
-      <path d="M290 650 C 350 650, 390 690, 410 740" stroke="#3f7d3a" stroke-width="5" fill="none"/>
-      <g fill="#4c9a43">
-        <use href="#leaf" transform="translate(310 120) rotate(-25) scale(1.3)"/>
-        <use href="#leaf" transform="translate(295 170) rotate(200) scale(1.1)"/>
-        <use href="#leaf" transform="translate(410 280) rotate(30) scale(1.2)"/>
-        <use href="#leaf" transform="translate(300 360) rotate(-160) scale(1.4)"/>
-        <use href="#leaf" transform="translate(200 500) rotate(130) scale(1.1)"/>
-        <use href="#leaf" transform="translate(310 560) rotate(-20) scale(1.3)"/>
-        <use href="#leaf" transform="translate(395 720) rotate(40) scale(1.2)"/>
-        <use href="#leaf" transform="translate(300 800) rotate(190) scale(1.4)"/>
-      </g>
-      <g id="tomatoes">
-        <g data-drop="1.2"><line x1="430" y1="300" x2="430" y2="335" stroke="#3f7d3a" stroke-width="3"/><circle cx="430" cy="370" r="38" fill="url(#tom)"/><path d="M412 336 l18 8 18-8 -8 14 -10-4 -10 4z" fill="#3f7d3a"/></g>
-        <g data-drop="0.7"><line x1="180" y1="520" x2="180" y2="545" stroke="#3f7d3a" stroke-width="3"/><circle cx="180" cy="575" r="30" fill="url(#tom)"/></g>
-        <g data-drop="1.6"><line x1="410" y1="740" x2="410" y2="760" stroke="#3f7d3a" stroke-width="3"/><circle cx="410" cy="792" r="34" fill="url(#tom)"/></g>
-      </g>
-    </g>
-  </svg>
-  <svg class="leaf-float" style="left:46%;top:22%" viewBox="-5 -25 76 50" aria-hidden="true"><use href="#leaf" fill="#4c9a43"/></svg>
-  <svg class="leaf-float" style="left:52%;bottom:14%;animation-delay:-3s;width:44px" viewBox="-5 -25 76 50" aria-hidden="true"><use href="#leaf" fill="#5aa84f"/></svg>
-  <div class="dots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-</header>
-
-<!-- 2. Scroll story -->
-<section class="story" id="story" aria-label="How our pizza comes together">
-  <div class="stage">
-    <div class="film-intro" id="filmIntro">
+  <header class="hero" id="top">
+    <div class="copy">
       <h1>1. <em>Fresh</em><br>has a<br>wild side.</h1>
       <p>Vine-ripened tomatoes, hand-torn basil and dough that rests for 48 hours. We cook with what grows, then let the fire do the rest.</p>
       <a class="pill solid" href="#menu">See the menu →</a>
     </div>
-    <h2 id="storyTitle">It all comes together.</h2>
-    <div class="steps" aria-hidden="true"><b id="stepNum">1</b><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="floor" id="floor"></div>
-    <canvas id="film" aria-hidden="true"></canvas>
-    <div class="scene">
-      <!-- oven (behind) -->
-      <svg id="oven" viewBox="0 0 400 400" aria-hidden="true">
-        <defs>
-          <pattern id="bricks" width="40" height="20" patternUnits="userSpaceOnUse">
-            <rect width="40" height="20" fill="#24573a"/>
-            <path d="M0 0H40M0 10H40M0 20H40M20 0V10M0 10V20M40 10V20" stroke="#173e28" stroke-width="2"/>
-          </pattern>
-          <radialGradient id="fire" cx="50%" cy="85%" r="70%">
-            <stop offset="0" stop-color="#ffb347" id="fireCore"/><stop offset=".5" stop-color="#5a1d0c"/><stop offset="1" stop-color="#140906"/>
-          </radialGradient>
-        </defs>
-        <path d="M10 420 V170 A190 190 0 0 1 390 170 V420 Z" fill="url(#bricks)"/>
-        <path d="M60 420 V200 A140 140 0 0 1 340 200 V420 Z" fill="url(#fire)"/>
-        <path d="M60 200 A140 140 0 0 1 340 200" fill="none" stroke="#173e28" stroke-width="6"/>
+  </header>
+
+  <section class="story" id="story" aria-label="How our pizza comes together">
+    <h2 class="copy">It all comes together.</h2>
+  </section>
+
+  <section class="feature dark" id="feature">
+    <h2 class="copy">Wildly good pizza</h2>
+    <div class="badge">
+      <svg viewBox="0 0 130 130" aria-hidden="true">
+        <defs><path id="circ" d="M65 65 m-48 0 a48 48 0 1 1 96 0 a48 48 0 1 1 -96 0"/></defs>
+        <circle cx="65" cy="65" r="64" fill="#f8f2e7"/>
+        <text font-family="Inter" font-size="12" font-weight="600" letter-spacing="3.2" fill="#1f4d33"><textPath href="#circ">PICK YOUR FAVOURITE • PICK YOUR FAVOURITE •</textPath></text>
       </svg>
-      <!-- wooden peel -->
-      <svg id="peel" viewBox="0 0 400 400" aria-hidden="true">
-        <rect x="185" y="330" width="30" height="200" rx="10" fill="#c58f55"/>
-        <circle cx="200" cy="230" r="150" fill="#d9a86c"/>
-      </svg>
-      <!-- pizza layers -->
-      <svg id="pizza" viewBox="0 0 400 400" role="img" aria-label="A pizza being assembled">
-        <defs>
-          <radialGradient id="dough" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#f6e3bd"/><stop offset="1" stop-color="#e5c48b"/></radialGradient>
-          <path id="basil" d="M0 0 C 10 -14, 34 -14, 44 0 C 34 14, 10 14, 0 0 Z"/>
-        </defs>
-        <g id="doughG"><circle cx="200" cy="200" r="168" fill="url(#dough)"/><circle id="crust" cx="200" cy="200" r="160" fill="none" stroke="#e8c68e" stroke-width="16"/></g>
-        <g id="sauce">
-          <path d="M200 52 C 290 50, 350 110, 348 200 C 352 290, 290 350, 200 348 C 110 352, 52 290, 52 200 C 48 110, 110 50, 200 52 Z" fill="#c62f1d"/>
-          <circle cx="160" cy="150" r="30" fill="#d84a2c" opacity=".5"/><circle cx="250" cy="250" r="40" fill="#a82314" opacity=".35"/>
-        </g>
-        <g id="splats" fill="#c62f1d"></g>
-        <g id="toppings"></g>
-        <g id="char" opacity="0" fill="#5a2a10"></g>
-      </svg>
+      <a href="#menu" aria-label="Pick your favourite pizza">🍕</a>
     </div>
-    <div class="caption" id="caption">48-hour dough</div>
-  </div>
+  </section>
+</div>
+
+<section class="stats dark">
+  <div><strong>485°C</strong><span>Wood-fired oven</span></div>
+  <div><strong>90 sec</strong><span>Bake time</span></div>
+  <div><strong>48 hrs</strong><span>Dough rest</span></div>
 </section>
 
-<!-- 3. Feature -->
-<section class="feature" id="feature">
-  <div>
-    <h2>Wildly good pizza</h2>
-    <div class="board">
-      <img src="assets/feature.webp" alt="Baked Margherita pizza with basil on a wooden board">
-      <div class="badge">
-        <svg viewBox="0 0 130 130" aria-hidden="true">
-          <defs><path id="circ" d="M65 65 m-48 0 a48 48 0 1 1 96 0 a48 48 0 1 1 -96 0"/></defs>
-          <circle cx="65" cy="65" r="64" fill="#f8f2e7"/>
-          <text font-family="Inter" font-size="12" font-weight="600" letter-spacing="3.2" fill="#1f4d33"><textPath href="#circ">PICK YOUR FAVOURITE • PICK YOUR FAVOURITE •</textPath></text>
-        </svg>
-        <a href="#menu" aria-label="Pick your favourite pizza">🍕</a>
-      </div>
-    </div>
-    <div class="stats">
-      <div><strong>485°C</strong><span>Wood-fired oven</span></div>
-      <div><strong>90 sec</strong><span>Bake time</span></div>
-      <div><strong>48 hrs</strong><span>Dough rest</span></div>
-    </div>
-  </div>
-</section>
-
-<!-- 4. Menu -->
 <section class="menu" id="menu">
   <div class="menu-head">
     <h2>Pick your favourite</h2>
@@ -329,140 +207,54 @@
 (() => {
   const $ = (s) => document.querySelector(s);
   const clamp = (v) => Math.min(1, Math.max(0, v));
-  const seg = (p, a, b) => clamp((p - a) / (b - a)); // 0→1 while p moves a→b
-  const ease = (t) => 1 - Math.pow(1 - t, 3);
-  const NS = 'http://www.w3.org/2000/svg';
-  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+  const canvas = $('#film'), ctx = canvas.getContext('2d'), nav = $('#nav'),
+        feature = $('#feature'), darks = document.querySelectorAll('.dark');
+  let imgs = [], shown = -1, keepBg = null;
+  // 0→1 weight of the full-picture oven frames, same ramp as tools/cutout.py (frame numbers start at 1)
+  const ovenWeight = (n) => {
+    if (!keepBg) return 0;
+    const [a, b, c, d] = keepBg;
+    return n <= a || n >= d ? 0 : n < b ? (n - a) / (b - a) : n > c ? (d - n) / (d - c) : 1;
+  };
 
-  // Build toppings, splats and char spots once
-  const tops = $('#toppings'), splats = $('#splats'), char = $('#char');
-  const items = [];
-  [[140,140],[255,135],[200,210],[125,250],[270,255],[195,300],[300,190]].forEach(([x,y], i) => {
-    const g = el('g', {}, tops);
-    el('path', { d: 'M-24 -6 C -20 -26, 18 -28, 26 -8 C 32 12, 10 26, -8 22 C -26 20, -28 6, -24 -6 Z', fill: '#fbf7ee', transform: `rotate(${i*47})` }, g);
-    items.push({ g, x, y, delay: i * 0.08 });
-  });
-  [[175,120,-30],[235,190,40],[150,200,150],[230,290,-70],[300,240,10],[110,170,80]].forEach(([x,y,r], i) => {
-    const g = el('g', {}, tops);
-    el('use', { href: '#basil', fill: i % 2 ? '#2f7d32' : '#3f9142', transform: `rotate(${r})` }, g);
-    items.push({ g, x, y, delay: 0.3 + i * 0.07 });
-  });
-  for (let i = 0; i < 14; i++) {
-    const a = i / 14 * Math.PI * 2 + 0.3;
-    el('circle', { cx: 200 + Math.cos(a) * (190 + (i % 3) * 25), cy: 200 + Math.sin(a) * (190 + (i % 4) * 20), r: 3 + (i % 3) * 2 }, splats);
-  }
-  for (let i = 0; i < 22; i++) {
-    const a = i / 22 * Math.PI * 2;
-    el('circle', { cx: 200 + Math.cos(a) * 160, cy: 200 + Math.sin(a) * 160, r: 4 + (i % 4) * 2, opacity: 0.5 }, char);
-  }
-
-  const story = $('#story'), pizza = $('#pizza'), oven = $('#oven'), peel = $('#peel'),
-        sauce = $('#sauce'), floor = $('#floor'), crust = $('#crust'), fireCore = $('#fireCore'),
-        caption = $('#caption'), stepNum = $('#stepNum'), dots = document.querySelectorAll('.steps i'),
-        nav = $('#nav'), feature = $('#feature'), drops = document.querySelectorAll('[data-drop]'),
-        filmIntro = $('#filmIntro'), storyTitle = $('#storyTitle'), steps = $('.steps');
-  const captions = ['48-hour dough', 'San Marzano sauce', 'Fior di latte & basil', 'Into the fire', '90 seconds later'];
-  // Beats measured from story.mp4 (7.9 s): vine 0–1.2s, sauce –2.5s, toppings –4s, oven –6.6s, board –7.9s
-  const FILM_STEPS = [.15, .32, .5, .83], SVG_STEPS = [.12, .3, .55, .86];
-  const FILM_DARK = .36; // from here the top of the frame is green oven/background, so the title goes light
-  const filmCaptions = ['Vine-ripened tomatoes', 'San Marzano sauce', 'Fior di latte & basil', 'Into the fire', '90 seconds later'];
-  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
-
-  function render() {
-    const vh = innerHeight;
-
-    // hero: tomatoes drop as you scroll
-    const hs = Math.min(scrollY, vh);
-    drops.forEach((d) => d.style.transform = `translateY(${hs * d.dataset.drop * 0.5}px)`);
-
-    // story: progress 0→1 across the sticky section
-    const r = story.getBoundingClientRect();
-    const p = clamp(-r.top / (r.height - vh));
-
-    const pDough = ease(seg(p, 0, .12));
-    const pSauce = ease(seg(p, .12, .3));
-    const pTop = seg(p, .3, .55);
-    const pOven = ease(seg(p, .55, .72));
-    const pBake = seg(p, .72, .86);
-    const pOut = ease(seg(p, .86, 1));
-
-    // pizza scales into the oven mouth, then slides out onto the peel
-    const s = (0.6 + 0.4 * pDough) * (1 - 0.35 * pOven) * (1 + 0.15 * pOut);
-    const y = 60 * pOven - 30 * pOut;
-    pizza.style.transform = `translateY(${y}px) scale(${s})`;
-    pizza.style.opacity = pDough;
-
-    sauce.style.transform = `scale(${pSauce})`;
-    sauce.style.transformOrigin = '200px 200px';
-    splats.style.opacity = pSauce > .6 ? 1 - pOven : 0;
-    splats.style.transform = `scale(${0.6 + 0.4 * pSauce})`;
-    splats.style.transformOrigin = '200px 200px';
-
-    items.forEach((it) => {
-      const t = ease(seg(pTop, it.delay, it.delay + 0.45));
-      it.g.setAttribute('transform', `translate(${it.x} ${it.y - (1 - t) * 420}) rotate(${(1 - t) * 120})`);
-      it.g.style.opacity = t;
-    });
-
-    oven.style.transform = `translateY(${(1 - pOven) * 110}%)`;
-    oven.style.opacity = pOven * (1 - pOut);
-    fireCore.setAttribute('stop-color', pBake > 0 && pOut < 1 ? '#ffc24d' : '#ffb347');
-    char.setAttribute('opacity', pBake);
-    crust.setAttribute('stroke', `rgb(${mix([232,198,142],[196,128,62],pBake)})`);
-
-    peel.style.opacity = pOut;
-    peel.style.transform = `translateY(${(1 - pOut) * 40}%)`;
-    floor.style.height = `${pOut * 22}%`;
-
-    if (film) {
-      drawFilm(Math.round(p * (film.imgs.length - 1)));
-      filmIntro.style.opacity = 1 - seg(p, .1, .17);
-      filmIntro.style.visibility = p < .17 ? 'visible' : 'hidden';
-      storyTitle.style.opacity = steps.style.opacity = seg(p, .12, .18);
-      storyTitle.classList.toggle('light', p > FILM_DARK);
-    }
-
-    const T = film ? FILM_STEPS : SVG_STEPS;
-    const step = T.filter((t) => p >= t).length;
-    stepNum.textContent = step + 1;
-    caption.textContent = (film ? filmCaptions : captions)[step];
-    dots.forEach((d, i) => d.classList.toggle('on', i === step));
-
-    // nav colour on dark section
-    const f = feature.getBoundingClientRect();
-    const overDarkFilm = film && p > FILM_DARK && r.top <= 0 && r.bottom > 40;
-    nav.classList.toggle('on-dark', overDarkFilm || (f.top < 40 && f.bottom > 40));
-  }
-
-  // ---- Scroll-scrubbed footage: assets/frames/0001.webp… + manifest.json (made by tools/make-frames.sh)
-  let film = null, shown = -1;
-  const canvas = $('#film'), ctx = canvas.getContext('2d');
-  function drawFilm(i) {
-    // nearest already-loaded frame at or before i, so fast scrolling never shows a blank
-    let j = i; while (j > 0 && !film.imgs[j].complete) j--;
-    const img = film.imgs[j];
+  function draw(i) {
+    let j = i; while (j > 0 && !imgs[j].complete) j--; // nearest loaded frame, so fast scrolls never blank
+    const img = imgs[j];
     if (j === shown || !img.complete || !img.naturalWidth) return;
     shown = j;
     const w = canvas.width = canvas.clientWidth * devicePixelRatio, h = canvas.height = canvas.clientHeight * devicePixelRatio;
-    const s = Math.max(w / img.naturalWidth, h / img.naturalHeight); // object-fit: cover
-    ctx.drawImage(img, (w - img.naturalWidth * s) / 2, (h - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    // cover on wide screens; on tall phones fit 1.5× the width instead of cropping to a sliver
+    const k = ovenWeight(j + 1);
+    // shrink and lower the oven so it sits under the headline, as in the reel
+    const s = Math.max(w / iw, Math.min(h / ih, 1.5 * w / iw)) * (1 - .3 * k);
+    ctx.clearRect(0, 0, w, h);
+    // lifted 6%: the footage sits low in its frame, and this keeps the final pizza clear of the stats below
+    ctx.drawImage(img, (w - iw * s) / 2, (h - ih * s) / 2 + h * (.12 * k - .06), iw * s, ih * s);
   }
-  fetch('assets/frames/manifest.json').then((r) => r.ok ? r.json() : Promise.reject()).then(({ count, ext }) => {
-    film = { imgs: Array.from({ length: count }, (_, i) => {
+
+  function render() {
+    // 0 at the top of the page → 1 when the green section reaches the top of the screen
+    const p = clamp(scrollY / feature.offsetTop);
+    if (imgs.length) draw(Math.round(p * (imgs.length - 1)));
+    nav.classList.toggle('on-dark', [...darks].some((d) => { const r = d.getBoundingClientRect(); return r.top < 40 && r.bottom > 40; }));
+  }
+
+  fetch('assets/frames/manifest.json').then((r) => r.json()).then(({ count, ext, keepBg: kb }) => {
+    keepBg = kb;
+    imgs = Array.from({ length: count }, (_, i) => {
       const im = new Image();
       im.onload = () => { shown = -1; render(); };
-      im.src = `assets/frames/${String(i + 1).padStart(4, '0')}.${ext || 'webp'}`;
+      im.src = `assets/frames/${String(i + 1).padStart(4, '0')}.${ext}`;
       return im;
-    }) };
-    document.body.classList.add('has-film');
-  }).catch(() => { /* no footage yet: keep the SVG animation */ });
+    });
+  }).catch(() => console.warn('Footage needs the site to be served over http(s), not opened as a file.'));
 
   let queued = false;
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } }, { passive: true });
   addEventListener('resize', () => { shown = -1; render(); });
   render();
 
-  // tiny cart counter
   let count = 0;
   document.querySelectorAll('.add').forEach((b) => b.addEventListener('click', () => { $('#cart').textContent = ++count; b.textContent = 'Added ✓'; }));
 })();
