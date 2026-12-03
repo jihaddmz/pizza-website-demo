@@ -31,9 +31,12 @@
     position: fixed; inset: 0 0 auto 0; z-index: 50;
     display: flex; align-items: center; justify-content: space-between; gap: 24px;
     padding: 18px clamp(16px, 4vw, 48px);
-    transition: color .3s;
+    /* own translucent backdrop: footage and headings scroll underneath the fixed bar */
+    background: rgba(248,242,231,.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 rgba(29,42,34,.08);
+    transition: color .3s, background .3s;
   }
-  .nav.on-dark { color: var(--cream); }
+  .nav.on-dark { color: var(--cream); background: rgba(31,77,51,.85); box-shadow: 0 1px 0 rgba(248,242,231,.1); }
   .logo { font-family: var(--serif); font-weight: 600; font-size: 22px; line-height: .9; text-decoration: none; color: var(--green); }
   .nav.on-dark .logo { color: var(--cream); }
   .nav ul { list-style: none; display: flex; gap: 28px; margin: 0; padding: 0; font-size: 14px; }
