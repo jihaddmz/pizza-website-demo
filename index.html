@@ -90,9 +90,12 @@
   #film { position: absolute; inset: 0; width: 100%; height: 100%; display: none; z-index: 0; }
   .has-film #film { display: block; }
   .has-film .scene, .has-film .floor { display: none; }
-  .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
-  .has-hero-video .hero-video { opacity: 1; }
-  .has-hero-video .vine, .has-hero-video .leaf-float { display: none; }
+  /* With footage the whole intro is one scrubbed shot: hero copy sits on its first frames */
+  .has-film .hero { display: none; }
+  .film-intro { display: none; position: absolute; left: clamp(16px, 6vw, 96px); top: 50%; transform: translateY(-50%); z-index: 4; max-width: 420px; }
+  .has-film .film-intro { display: block; }
+  .film-intro h1 { font-size: clamp(44px, 7vw, 104px); line-height: .95; color: var(--green); }
+  .film-intro p { line-height: 1.6; margin: 20px 0 24px; }
   .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   #oven { z-index: 1; }
   #pizza { z-index: 2; }
@@ -163,7 +166,6 @@
 
 <!-- 1. Hero -->
 <header class="hero" id="top">
-  <video class="hero-video" id="heroVideo" muted loop playsinline preload="auto" aria-hidden="true"></video>
   <div class="text">
     <h1>1. <em>Fresh</em><br>has a<br>wild side.</h1>
     <p>Vine-ripened tomatoes, hand-torn basil and dough that rests for 48 hours. We cook with what grows, then let the fire do the rest.</p>
@@ -207,7 +209,12 @@
 <!-- 2. Scroll story -->
 <section class="story" id="story" aria-label="How our pizza comes together">
   <div class="stage">
-    <h2>It all comes together.</h2>
+    <div class="film-intro" id="filmIntro">
+      <h1>1. <em>Fresh</em><br>has a<br>wild side.</h1>
+      <p>Vine-ripened tomatoes, hand-torn basil and dough that rests for 48 hours. We cook with what grows, then let the fire do the rest.</p>
+      <a class="pill solid" href="#menu">See the menu →</a>
+    </div>
+    <h2 id="storyTitle">It all comes together.</h2>
     <div class="steps" aria-hidden="true"><b id="stepNum">1</b><i></i><i></i><i></i><i></i><i></i></div>
     <div class="floor" id="floor"></div>
     <canvas id="film" aria-hidden="true"></canvas>
@@ -347,8 +354,12 @@
   const story = $('#story'), pizza = $('#pizza'), oven = $('#oven'), peel = $('#peel'),
         sauce = $('#sauce'), floor = $('#floor'), crust = $('#crust'), fireCore = $('#fireCore'),
         caption = $('#caption'), stepNum = $('#stepNum'), dots = document.querySelectorAll('.steps i'),
-        nav = $('#nav'), feature = $('#feature'), drops = document.querySelectorAll('[data-drop]');
+        nav = $('#nav'), feature = $('#feature'), drops = document.querySelectorAll('[data-drop]'),
+        filmIntro = $('#filmIntro'), storyTitle = $('#storyTitle'), steps = $('.steps');
   const captions = ['48-hour dough', 'San Marzano sauce', 'Fior di latte & basil', 'Into the fire', '90 seconds later'];
+  // Footage beats follow the timestamps in FLOW_PROMPTS.md (8 s clip): vine 0–1.5s, sauce –3s, toppings –4.5s, oven –6.5s, board –8s
+  const FILM_STEPS = [.19, .38, .56, .81], SVG_STEPS = [.12, .3, .55, .86];
+  const filmCaptions = ['Vine-ripened tomatoes', 'San Marzano sauce', 'Fior di latte & basil', 'Into the fire', '90 seconds later'];
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 
   function render() {
@@ -397,11 +408,17 @@
     peel.style.transform = `translateY(${(1 - pOut) * 40}%)`;
     floor.style.height = `${pOut * 22}%`;
 
-    if (film) drawFilm(Math.round(p * (film.imgs.length - 1)));
+    if (film) {
+      drawFilm(Math.round(p * (film.imgs.length - 1)));
+      filmIntro.style.opacity = 1 - seg(p, .1, .17);
+      filmIntro.style.visibility = p < .17 ? 'visible' : 'hidden';
+      storyTitle.style.opacity = steps.style.opacity = seg(p, .15, .22);
+    }
 
-    const step = p < .12 ? 0 : p < .3 ? 1 : p < .55 ? 2 : p < .86 ? 3 : 4;
+    const T = film ? FILM_STEPS : SVG_STEPS;
+    const step = T.filter((t) => p >= t).length;
     stepNum.textContent = step + 1;
-    caption.textContent = captions[step];
+    caption.textContent = (film ? filmCaptions : captions)[step];
     dots.forEach((d, i) => d.classList.toggle('on', i === step));
 
     // nav colour on dark section
@@ -431,13 +448,6 @@
     }) };
     document.body.classList.add('has-film');
   }).catch(() => { /* no footage yet: keep the SVG animation */ });
-
-  // ---- Hero loop video (assets/hero.mp4), skipped for reduced-motion users
-  const hv = $('#heroVideo');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    hv.addEventListener('loadeddata', () => { document.body.classList.add('has-hero-video'); hv.play().catch(() => {}); });
-    hv.src = 'assets/hero.mp4';
-  }
 
   let queued = false;
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; render(); }); } }, { passive: true });
