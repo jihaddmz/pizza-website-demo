@@ -11,13 +11,31 @@ import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 from rembg import new_session, remove
 
 FPS, WIDTH = 24, 1280
 # (fade-in start, fully kept, fade-out start, fully cut) in frame numbers. Tuned for the current story.mp4:
 # oven rises ~2.3-3.3 s, pizza is out on the board by ~6.9 s.
 KEEP_BG = (55, 80, 150, 166)
+
+def colour_key(im):
+    """Foreground mask from colour, for the peach/cream studio frames before the oven.
+
+    rembg alone flickers there: it drops the falling tomato for several frames and bites
+    chunks out of it and the leaves. The backdrop is a narrow band of orange-peach hues
+    (wall 21-28 deg, floor 32-38 deg, saturation < 0.6), while tomato, sauce and leaves are red
+    or green, so anything clearly outside that band, or very saturated, is foreground.
+    """
+    hsv = np.asarray(im.convert('HSV'), dtype=np.float32) / 255
+    h, s = hsv[..., 0] * 360, hsv[..., 1]
+    hue_dist = np.maximum(17 - h, h - 42).clip(0) / 8           # degrees outside the backdrop band
+    key = np.minimum(np.clip(hue_dist, 0, 1), np.clip((s - .25) / .1, 0, 1))
+    key = np.maximum(key, np.clip((s - .68) / .08, 0, 1))
+    mask = Image.fromarray((key * 255).astype(np.uint8))
+    # drop speckle, then close small holes such as the tomato's white highlight
+    mask = mask.filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.MaxFilter(7)).filter(ImageFilter.MinFilter(7))
+    return np.asarray(mask, dtype=np.float32) / 255
 
 def keep_weight(i):
     a, b, c, d = KEEP_BG
@@ -45,6 +63,8 @@ def main(video):
         for i, p in enumerate(pngs, 1):
             im = Image.open(p).convert('RGB')
             alpha = np.asarray(remove(im, session=session, only_mask=True), dtype=np.float32) / 255
+            if i < KEEP_BG[1]:  # backdrop is still peach/cream; later it turns oven/green and the key would grab it
+                alpha = np.maximum(alpha, colour_key(im))
             alpha = np.maximum(alpha, feather * keep_weight(i))
             rgba = np.dstack([np.asarray(im), (alpha * 255).astype(np.uint8)])
             Image.fromarray(rgba, 'RGBA').save(out / f'{i:04d}.webp', quality=78, method=4)
